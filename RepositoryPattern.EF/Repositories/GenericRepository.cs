@@ -29,8 +29,8 @@ namespace RepositoryPattern.EF.Repositories
         }
 
         public async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> criteria, 
-            string[]? includes = null, int? skip = null, int? take = null, 
-            Expression<Func<T, object>>? orderBy = null, string orderByDirection = "ASC")
+            string[]? includes = null, int pageNumber = 1, int pageSize = 0, 
+            Expression<Func<T, object>>? orderBy = null, string orderByDirection = OrderBy.Ascending)
         {
             IQueryable<T> query = _context.Set<T>().Where(criteria);
             if (includes != null)
@@ -41,19 +41,9 @@ namespace RepositoryPattern.EF.Repositories
                 }
             }
 
-            if (take.HasValue)
+            if (orderBy != null)
             {
-                query.Take(take.Value);
-            }
-
-            if (skip.HasValue)
-            {
-                query.Skip(skip.Value);
-            }
-
-            if(orderBy != null)
-            {
-                if(orderByDirection == OrderBy.Ascending)
+                if (orderByDirection == OrderBy.Ascending)
                 {
                     query = query.OrderBy(orderBy);
                 }
@@ -63,12 +53,24 @@ namespace RepositoryPattern.EF.Repositories
                 }
             }
 
+
+
+            if (pageSize > 0)
+            {
+                if (pageSize > 100)
+                {
+                    pageSize = 100;
+                }
+                query = query.Skip(pageSize * (pageNumber - 1)).Take(pageSize);
+            }
+
+          
             return await query.ToListAsync();
         }
 
         public async Task<T> GetAsync (Expression<Func<T, bool>> predicate, string[]? includes = null)
         {
-            IQueryable<T> query = _context.Set<T>();
+            IQueryable<T> query = _context.Set<T>().Where(predicate);
 
             if(includes != null)
             {
@@ -77,7 +79,7 @@ namespace RepositoryPattern.EF.Repositories
                     query = query.Include(include);
                 }
             }
-            return await query.SingleOrDefaultAsync(predicate) ;
+            return await query.FirstOrDefaultAsync() ;
         }
 
 
