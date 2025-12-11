@@ -24,15 +24,47 @@ namespace RepositoryPattern.EF.Repositories
 
         public async Task DeleteAsync(T entity)
         {
-                _context.Set<T>().Remove(entity);
-            
+                _context.Set<T>().Remove(entity);    
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> criteria, 
+        public async Task<T> UpdateAsync(T entity)
+        {
+            _context.Set<T>().Update(entity);
+            return entity;
+        }
+
+
+        public async Task<T> GetAsync(Expression<Func<T, bool>>? criteria = null, string[]? includes = null)
+        {
+            IQueryable<T> query = _context.Set<T>();
+
+            if (criteria != null)
+            {
+                query = query.Where(criteria);
+            }
+
+            if (includes != null)
+            {
+                foreach (var include in includes)
+                {
+                    query = query.Include(include);
+                }
+            }
+            return await query.FirstOrDefaultAsync();
+        }
+
+
+        public async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>>? criteria = null, 
             string[]? includes = null, int pageNumber = 1, int pageSize = 0, 
             Expression<Func<T, object>>? orderBy = null, string orderByDirection = OrderBy.Ascending)
         {
-            IQueryable<T> query = _context.Set<T>().Where(criteria);
+            IQueryable<T> query = _context.Set<T>();
+
+            if (criteria != null)
+            {
+                query = query.Where(criteria);
+            }
+
             if (includes != null)
             {
                 foreach (var include in includes)
@@ -53,8 +85,6 @@ namespace RepositoryPattern.EF.Repositories
                 }
             }
 
-
-
             if (pageSize > 0)
             {
                 if (pageSize > 100)
@@ -68,30 +98,9 @@ namespace RepositoryPattern.EF.Repositories
             return await query.ToListAsync();
         }
 
-        public async Task<T> GetAsync (Expression<Func<T, bool>> predicate, string[]? includes = null)
-        {
-            IQueryable<T> query = _context.Set<T>().Where(predicate);
-
-            if(includes != null)
-            {
-                foreach(var include in includes)
-                {
-                    query = query.Include(include);
-                }
-            }
-            return await query.FirstOrDefaultAsync() ;
-        }
-
-
-        public async Task UpdateAsync(T entity)
-        {
-            _context.Set<T>().Update(entity);
-        }
-
         public async Task SaveChanges()
         {
             await _context.SaveChangesAsync();
         }
-
     }
 }

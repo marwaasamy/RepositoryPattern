@@ -35,8 +35,21 @@ namespace RepositoryPattern.Controllers
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
-            var authors = await _unitOfWork.Authors.GetAllAsync(a => true);
+            var authors = await _unitOfWork.Authors.GetAllAsync();
             return Ok(authors);
+        }
+
+        [HttpDelete("DeleteAuthor")]
+        public async Task<IActionResult> DeleteAuthor(int id)
+        {
+            var author = await _unitOfWork.Authors.GetAsync(x => x.Id == id);
+            if (author == null)
+            {
+                return NotFound();
+            }
+            await _unitOfWork.Authors.DeleteAsync(author);
+            _unitOfWork.complete(); 
+            return Ok(new { message = "Deleted" });
         }
     }
 }

@@ -12,7 +12,6 @@ namespace RepositoryPattern.core
     {
         IGenericRepository<Author> Authors {  get; } 
         IGenericRepository<Book> Books { get; }
-
         int complete(); 
     }
 }

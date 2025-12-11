@@ -35,7 +35,7 @@ namespace RepositoryPattern.Controllers
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
-            var books = await _genericRepository.GetAllAsync(b => true);
+            var books = await _genericRepository.GetAllAsync();
             return Ok(books);
         }
 
@@ -49,8 +49,7 @@ namespace RepositoryPattern.Controllers
             }
             await _genericRepository.DeleteAsync(book);
             await _genericRepository.SaveChanges();
-            return Ok(new {message="Deleted"});
+            return Ok(new { message = "Deleted" });
         }
-
     }
 }
